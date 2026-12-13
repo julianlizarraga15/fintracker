@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up Fintracker after manual holdings change
+
+[Path]
+PathChanged=/var/lib/docker/volumes/fintracker-homelab_data/_data/manual
+PathChanged=/var/lib/docker/volumes/fintracker-homelab_data/_data/manual/crypto_holdings.json
+PathChanged=/var/lib/docker/volumes/fintracker-homelab_data/_data/manual/santander_holdings.json
+
+[Install]
+WantedBy=multi-user.target

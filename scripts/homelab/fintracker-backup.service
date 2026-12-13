@@ -1,0 +1,19 @@
+[Unit]
+Description=Encrypted Fintracker volume backup to S3
+After=docker.service network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/lib/fintracker-backup/backup.py
+Environment=AWS_SHARED_CREDENTIALS_FILE=/home/chulien/.config/fintracker-homelab/credentials
+Environment=AWS_EC2_METADATA_DISABLED=true
+StateDirectory=fintracker-backup
+UMask=0077
+PrivateTmp=true
+ProtectSystem=strict
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=5min
+TimeoutStartSec=15min

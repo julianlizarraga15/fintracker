@@ -1,0 +1,50 @@
+{
+  "Rules": [
+    {
+      "ID": "fintracker-homelab-daily",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "homelab/backups/daily/"
+      },
+      "Expiration": {
+        "Days": 30
+      },
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 1
+      }
+    },
+    {
+      "ID": "fintracker-homelab-markers-daily",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "homelab/backups/daily/"
+      },
+      "Expiration": {
+        "ExpiredObjectDeleteMarker": true
+      }
+    },
+    {
+      "ID": "fintracker-homelab-monthly",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "homelab/backups/monthly/"
+      },
+      "Expiration": {
+        "Days": 365
+      },
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 1
+      }
+    },
+    {
+      "ID": "fintracker-homelab-markers-monthly",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "homelab/backups/monthly/"
+      },
+      "Expiration": {
+        "ExpiredObjectDeleteMarker": true
+      }
+    }
+  ]
+}
