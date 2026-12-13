@@ -1,0 +1,42 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Fintracker homelab runtime identity without console login or access keys.
+
+# Deploy once from an administrative workstation in the broker account.
+# aws cloudformation deploy --region us-east-1 --stack-name fintracker-homelab --template-file infra/homelab.yaml --capabilities CAPABILITY_IAM --parameter-overrides SnapshotBucket=YOUR_BUCKET
+# Use the existing bucket and the output prefix in the backend only.
+# Keep the EC2 timer active and the HP timer disabled during validation.
+Parameters:
+  SnapshotBucket:
+    Type: String
+    Description: Existing snapshot bucket name, without scheme or path.
+    MinLength: 3
+    MaxLength: 63
+    AllowedPattern: '[a-z0-9][a-z0-9.-]*[a-z0-9]'
+
+Resources:
+  RuntimeUser:
+    Type: AWS::IAM::User
+    Properties:
+      Policies:
+        - PolicyName: FintrackerHomelab
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: InvokeBrokerReaders
+                Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:lambda:us-east-1:${AWS::AccountId}:function:fintracker-fetch-iol-data'
+                  - !Sub 'arn:${AWS::Partition}:lambda:us-east-1:${AWS::AccountId}:function:fintracker-fetch-ppi-data'
+                  - !Sub 'arn:${AWS::Partition}:lambda:sa-east-1:${AWS::AccountId}:function:fintracker-fetch-binance-balance'
+              - Sid: UploadHomelabSnapshots
+                Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${SnapshotBucket}/homelab/*'
+
+Outputs:
+  RuntimeUserName:
+    Value: !Ref RuntimeUser
+  SnapshotPrefix:
+    Description: Set S3_PREFIX to this value on the HP.
+    Value: homelab/
